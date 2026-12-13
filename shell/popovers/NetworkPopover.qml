@@ -281,8 +281,13 @@ Popover {
         }
     }
 
-    // ---- VPN -------------------------------------------------------------------
+    // ---- Tailscale exit nodes ----------------------------------------------------
+    // Every exit node the tailnet offers, by machine name; pick one to route
+    // through it, pick it again (or flip the switch) to go direct. Hidden
+    // when Tailscale is absent or offers none.
     Card {
+        visible: Status.exitNodes.length > 0
+
         RowLayout {
             Layout.fillWidth: true
             spacing: Theme.gap
@@ -300,7 +305,7 @@ Popover {
 
                 Text {
                     Layout.fillWidth: true
-                    text: "Frankfurt exit"
+                    text: "Exit node"
                     color: Theme.fg
                     font.family: Theme.font
                     font.pixelSize: Theme.fontSize
@@ -309,8 +314,9 @@ Popover {
 
                 Text {
                     Layout.fillWidth: true
-                    text: !Status.exitNodeAvailable ? "Needs approval" : (Status.vpnBusy ? "Switching…" : (Status.vpn ? "Tailscale on" : "Off"))
+                    text: Status.exitBusy ? "Switching…" : Status.exitNode ? "Via " + Status.exitNode.name : "Off · direct connection"
                     color: Theme.fgMuted
+                    elide: Text.ElideRight
                     font.family: Theme.font
                     font.pixelSize: Theme.fontSmall
                 }
@@ -318,8 +324,42 @@ Popover {
 
             Switch {
                 checked: Status.vpn
-                enabled: Status.exitNodeAvailable && !Status.vpnBusy
-                onToggled: Status.toggleVpn()
+                enabled: !Status.exitBusy
+                onToggled: Status.toggleExitNode()
+            }
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: Math.round(2 * Theme.s)
+
+            Repeater {
+                model: Status.exitNodes
+
+                ListRow {
+                    id: exitRow
+
+                    required property var modelData
+
+                    Layout.fillWidth: true
+                    icon: modelData.active ? "󰦝" : "󰖟"
+                    title: modelData.name
+                    subtitle: modelData.active ? "Routing all traffic · " + modelData.ip
+                        : modelData.online ? modelData.ip : "Offline"
+                    selected: modelData.active
+                    opacity: modelData.online || modelData.active ? 1 : 0.55
+                    onClicked: if (!Status.exitBusy && (modelData.online || modelData.active)) Status.useExitNode(modelData.active ? null : modelData)
+
+                    Button {
+                        anchors.verticalCenter: parent.verticalCenter
+                        size: Math.round(26 * Theme.s)
+                        labelSize: Theme.fontSmall
+                        enabled: !Status.exitBusy && (exitRow.modelData.online || exitRow.modelData.active)
+                        active: !exitRow.modelData.active && exitRow.modelData.online
+                        label: Status.exitBusy ? "…" : exitRow.modelData.active ? "Stop" : "Use"
+                        onClicked: Status.useExitNode(exitRow.modelData.active ? null : exitRow.modelData)
+                    }
+                }
             }
         }
     }

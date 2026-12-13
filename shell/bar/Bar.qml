@@ -207,9 +207,9 @@ PanelWindow {
                     visible: Status.vpn
                     icon: "󰦝"
                     flat: true
-                    tooltip: "Frankfurt exit node on"
+                    tooltip: Status.exitNode ? "Exit node: " + Status.exitNode.name : ""
                     size: Math.round(24 * Theme.s)
-                    onClicked: Status.toggleVpn()
+                    onClicked: Status.toggleExitNode()
                 }
 
                 Button {

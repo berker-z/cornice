@@ -7,25 +7,28 @@ import Quickshell.Io
 // The three toggles that live outside any Quickshell service: mako's DND
 // mode, the Tailscale exit node, and the idle inhibitor. Polled once here;
 // every surface binds to the same values.
+//
+// Exit nodes are discovered, not configured: whatever `tailscale status`
+// offers as an exit node shows up, by its machine name. No Tailscale (or not
+// logged in) simply means an empty list, and the exit-node UI hides.
 Singleton {
     id: status
 
     property bool dnd: false
-    property bool vpn: false
     property bool keepAwake: false
-    property bool vpnBusy: false
-    property bool exitNodeAvailable: false
 
-    readonly property string exitNodeIp: "100.118.69.26"
-    readonly property string exitNodeId: "nxLigg91DC21CNTRL"
+    // [{ id, name, ip, online, active }], sorted by name.
+    property var exitNodes: []
+    property bool exitBusy: false
+    property string lastExitNode: ""
+    readonly property var exitNode: exitNodes.find(function(n) { return n.active; }) || null
+    readonly property bool vpn: exitNode !== null
 
     function refresh() {
         if (!dndProc.running)
             dndProc.running = true;
-        if (!vpnProc.running)
-            vpnProc.running = true;
-        if (!exitNodeProc.running)
-            exitNodeProc.running = true;
+        if (!tsProc.running)
+            tsProc.running = true;
     }
 
     function toggleDnd() {
@@ -34,12 +37,56 @@ Singleton {
         settle.restart();
     }
 
-    function toggleVpn() {
-        if (vpnBusy || !exitNodeAvailable)
+    // Route through `node` (one of exitNodes), or straight out with null.
+    function useExitNode(node) {
+        if (exitBusy)
             return;
-        vpnBusy = true;
-        vpnToggle.command = ["sh", "-c", "ts=$(command -v tailscale || printf /run/current-system/sw/bin/tailscale); if $ts debug prefs 2>/dev/null | grep -Fq \"\\\"ExitNodeID\\\": \\\"$2\\\"\"; then $ts set --exit-node=; else $ts set --exit-node=\"$1\" --exit-node-allow-lan-access=false; fi", "sh", exitNodeIp, exitNodeId];
-        vpnToggle.running = true;
+        exitBusy = true;
+        exitSet.command = node
+            ? ["tailscale", "set", "--exit-node=" + node.ip, "--exit-node-allow-lan-access=false"]
+            : ["tailscale", "set", "--exit-node="];
+        exitSet.running = true;
+    }
+
+    // The quick toggle (bar, sidebar): off if on, else the last one used,
+    // else the first that is online.
+    function toggleExitNode() {
+        if (exitNode) {
+            useExitNode(null);
+            return;
+        }
+        var pick = exitNodes.find(function(n) { return n.id === lastExitNode && n.online; })
+            || exitNodes.find(function(n) { return n.online; })
+            || null;
+        if (pick)
+            useExitNode(pick);
+    }
+
+    function parseTailscale(text) {
+        var d;
+        try {
+            d = JSON.parse(text);
+        } catch (e) {
+            return [];
+        }
+        if (!d || d.BackendState !== "Running" || !d.Peer)
+            return [];
+        var list = [];
+        Object.keys(d.Peer).forEach(function(k) {
+            var p = d.Peer[k];
+            if (!p || !p.ExitNodeOption)
+                return;
+            var dns = String(p.DNSName || "").split(".")[0];
+            list.push({
+                id: String(p.ID || k),
+                name: dns || String(p.HostName || "exit node"),
+                ip: (p.TailscaleIPs || [])[0] || "",
+                online: p.Online === true,
+                active: p.ExitNode === true
+            });
+        });
+        list.sort(function(a, b) { return a.name.localeCompare(b.name); });
+        return list;
     }
 
     function toggleKeepAwake() {
@@ -77,25 +124,23 @@ Singleton {
     }
 
     Process {
-        id: vpnProc
-        command: ["sh", "-c", "tailscale debug prefs 2>/dev/null | grep -Fq '\"ExitNodeID\": \"" + status.exitNodeId + "\"' && printf 1 || printf 0"]
+        id: tsProc
+        command: ["sh", "-c", "tailscale status --json 2>/dev/null || true"]
         stdout: StdioCollector {
-            onStreamFinished: status.vpn = this.text.trim() === "1"
+            onStreamFinished: {
+                var list = status.parseTailscale(this.text);
+                var active = list.find(function(n) { return n.active; });
+                if (active)
+                    status.lastExitNode = active.id;
+                status.exitNodes = list;
+            }
         }
     }
 
     Process {
-        id: exitNodeProc
-        command: ["sh", "-c", "tailscale exit-node list 2>/dev/null | grep -Fq '" + status.exitNodeIp + "' && printf 1 || printf 0"]
-        stdout: StdioCollector {
-            onStreamFinished: status.exitNodeAvailable = this.text.trim() === "1"
-        }
-    }
-
-    Process {
-        id: vpnToggle
+        id: exitSet
         onExited: {
-            status.vpnBusy = false;
+            status.exitBusy = false;
             status.refresh();
         }
     }

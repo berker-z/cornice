@@ -79,12 +79,12 @@ Rectangle {
                 Toggle {
                     Layout.fillWidth: true
                     icon: "󰦝"
-                    label: "Frankfurt exit"
+                    label: "Exit node"
                     checked: Status.vpn
-                    busy: Status.vpnBusy
-                    enabled: Status.exitNodeAvailable
-                    stateText: !Status.exitNodeAvailable ? "Needs approval" : (Status.vpn ? "Tailscale on" : "Off")
-                    onClicked: Status.toggleVpn()
+                    busy: Status.exitBusy
+                    enabled: Status.exitNodes.length > 0
+                    stateText: Status.exitNodes.length === 0 ? "None available" : (Status.exitNode ? Status.exitNode.name : "Off")
+                    onClicked: Status.toggleExitNode()
                 }
 
                 Toggle {

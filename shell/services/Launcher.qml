@@ -210,8 +210,13 @@ Singleton {
 
         add("dnd", "Do Not Disturb", Status.dnd ? "On · turn off" : "Off · turn on", Status.dnd ? "󰂛" : "󰂚", "dnd notifications silence quiet focus", function() { Status.toggleDnd(); });
         add("awake", "Keep Awake", Status.keepAwake ? "On · turn off" : "Off · turn on", "󰅶", "caffeine inhibit idle sleep screen", function() { Status.toggleKeepAwake(); });
-        if (Status.exitNodeAvailable)
-            add("vpn", "Frankfurt Exit", Status.vpn ? "Tailscale exit on · turn off" : "Off · route through Frankfurt", "󰦝", "vpn tailscale exit node", function() { Status.toggleVpn(); });
+        Status.exitNodes.forEach(function(n) {
+            if (!n.online && !n.active)
+                return;
+            add("exit:" + n.id, n.active ? "Stop Exit Node " + n.name : "Use Exit Node " + n.name,
+                n.active ? "Tailscale · routing all traffic through it" : "Tailscale · route all traffic through " + n.name,
+                "󰦝", "vpn tailscale exit node route " + n.name, function() { Status.useExitNode(n.active ? null : n); });
+        });
         add("wifi", "Wi-Fi", Wifi.enabled ? "On · turn off" : "Off · turn on", Wifi.icon, "wifi wireless network internet", function() { Wifi.toggle(); });
         if (Bt.adapter)
             add("bt", "Bluetooth", Bt.powered ? "On · turn off" : "Off · turn on", Bt.powered ? "󰂯" : "󰂲", "bluetooth bt", function() { Bt.toggle(); });
