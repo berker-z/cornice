@@ -1,4 +1,4 @@
--- Native Lua equivalent of the Hyprland fragment in default.nix.
+-- cornice's Hyprland fragment (Lua config), added by the Home Manager module.
 
 local mainMod = "SUPER"
 local cornice = "cornice"
