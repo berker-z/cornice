@@ -112,11 +112,19 @@ Singleton {
         setScale(userScale + delta * 0.05);
     }
 
+    // Re-reads the saved theme and size: the notepad runs as its own process
+    // and calls this when it opens, to follow changes made in the bar.
+    function reload() {
+        scaleReader.running = true;
+        themeReader.running = true;
+    }
+
     function save(file, value) {
         Quickshell.execDetached(["sh", "-c", "d=${XDG_STATE_HOME:-$HOME/.local/state}/cornice; mkdir -p \"$d\"; printf '%s\\n' \"$2\" > \"$d/$1\"", "sh", file, value]);
     }
 
     Process {
+        id: scaleReader
         running: true
         command: ["sh", "-c", "cat \"${XDG_STATE_HOME:-$HOME/.local/state}/cornice/scale\" 2>/dev/null || printf 100"]
         stdout: StdioCollector {
@@ -129,6 +137,7 @@ Singleton {
     }
 
     Process {
+        id: themeReader
         running: true
         command: ["sh", "-c", "cat \"${XDG_STATE_HOME:-$HOME/.local/state}/cornice/theme\" 2>/dev/null || printf nord"]
         stdout: StdioCollector {

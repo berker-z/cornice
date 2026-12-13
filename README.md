@@ -19,13 +19,15 @@ Status: my daily shell on a laptop and a desktop. Nobody else has used it yet, s
 
 **Launcher.** Fuzzy search over applications, open windows and cornice's own commands, plus a calculator (`= 23*19`). Frequently used apps rank higher over time. Enter on an app that is already running switches to its window; Ctrl+Enter starts another. Bound to a Hyprland global shortcut, so it draws in about one frame.
 
+**Notepad.** A plain-text editor in the same look, for the jobs Notepad does on Windows. Tabs; scratch notes that save themselves as you type and come back after a restart, with Ctrl+Shift+T to reopen a closed one; real files opened with Ctrl+O or `cornice notepad <file>` and saved with Ctrl+S (a dot on the tab marks unsaved changes); find and replace (Ctrl+F, Ctrl+H), go to line (Ctrl+G), any installed font, Ctrl +/− for size, word wrap (Alt+Z). No Markdown or syntax colours, on purpose. It runs as its own process, so it can't take the bar down, and it hides rather than quits, so it opens instantly. Notes and the session live in `$XDG_DATA_HOME/cornice/notepad/`.
+
 **Themes.** Nord, Gruvbox Dark, Tokyo Night, Catppuccin Mocha, Dracula, One Dark, Solarized Dark, Everforest Dark, Rosé Pine and Kanagawa Wave, switched live. The choice and the UI size are remembered per machine in `$XDG_STATE_HOME/cornice/`.
 
 **Laptop bits.** Battery, and power profiles through power-profiles-daemon: the bar item, the launcher and any key bound to `cornice profile` all cycle the same Quiet → Balanced → Turbo.
 
 ## Requirements
 
-Hyprland and Quickshell. Optional, each enabling its own part: NetworkManager (Wi-Fi), BlueZ (Bluetooth), mako (notifications and do not disturb), cliphist (clipboard), power-profiles-daemon (profiles), UPower (battery), Tailscale (exit nodes), and Spotify (the media island follows Spotify only).
+Hyprland and Quickshell. The notepad's Open and Save as dialogs use zenity (the Nix package brings it). Optional, each enabling its own part: NetworkManager (Wi-Fi), BlueZ (Bluetooth), mako (notifications and do not disturb), cliphist (clipboard), power-profiles-daemon (profiles), UPower (battery), Tailscale (exit nodes), and Spotify (the media island follows Spotify only).
 
 ## Installing with Nix
 
@@ -58,6 +60,7 @@ cornice calendar | media | network | power | clipboard | sidebar | launcher
 cornice dnd | awake            toggle do not disturb / keep awake
 cornice profile                cycle the power profile
 cornice size 110 | + | -       UI size in percent, or a 5% step
+cornice notepad [file]         show the notepad (hide it if focused), or open a file in it
 ```
 
 ## Working on it

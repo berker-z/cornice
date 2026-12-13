@@ -210,6 +210,7 @@ Singleton {
         }
 
         add("dnd", "Do Not Disturb", Status.dnd ? "On · turn off" : "Off · turn on", Status.dnd ? "󰂛" : "󰂚", "dnd notifications silence quiet focus", function() { Status.toggleDnd(); });
+        add("notepad", "Notepad", "Scratch notes and plain text files", "󰎚", "notepad notes note text editor scratch write", function() { Quickshell.execDetached(["cornice", "notepad"]); });
         add("awake", "Keep Awake", Status.keepAwake ? "On · turn off" : "Off · turn on", "󰅶", "caffeine inhibit idle sleep screen", function() { Status.toggleKeepAwake(); });
         Status.exitNodes.forEach(function(n) {
             if (!n.online && !n.active)

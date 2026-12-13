@@ -21,6 +21,7 @@
   systemd,
   wireplumber,
   wl-clipboard,
+  zenity,
 }: let
   shell = runCommandLocal "cornice-shell" {} ''
     mkdir -p $out/share/cornice
@@ -83,6 +84,7 @@
     thumbs
     wireplumber
     wl-clipboard
+    zenity # the notepad's Open and Save as dialogs
   ];
 
   # Runs the config named "cornice" (~/.config/quickshell/cornice, which the
@@ -129,6 +131,29 @@
         "$qs" -c "$config" --no-duplicate --daemonize >"$log_file" 2>&1 || true
         sleep 0.25
       fi
+    }
+
+    # The notepad is its own Quickshell process (notepad.qml next to the bar's
+    # shell.qml), so a problem in the editor can't take the bar down.
+    notepad_entry="''${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/$config/notepad.qml"
+
+    notepad_running() {
+      "$qs" -p "$notepad_entry" ipc show 2>/dev/null | grep -q 'target notepad'
+    }
+
+    notepad_start() {
+      mkdir -p "$log_dir" "''${XDG_DATA_HOME:-$HOME/.local/share}/cornice/notepad/notes"
+      if ! notepad_running; then
+        "$qs" -p "$notepad_entry" --no-duplicate --daemonize >"$log_dir/$config-notepad.log" 2>&1 || true
+        for _ in $(seq 30); do
+          notepad_running && break
+          sleep 0.1
+        done
+      fi
+    }
+
+    notepad_focused() {
+      [[ "$(hyprctl activewindow -j 2>/dev/null | jq -r '.class // empty' 2>/dev/null)" == cornice-notepad ]]
     }
 
     call() {
@@ -191,14 +216,27 @@
       apps | launcher)
         call toggle launcher
         ;;
+      notepad | note | notes)
+        notepad_start
+        if [[ -n "''${2:-}" ]]; then
+          "$qs" -p "$notepad_entry" ipc call notepad open "$(realpath -m -- "$2")"
+          hyprctl dispatch focuswindow class:cornice-notepad >/dev/null 2>&1 || true
+        elif notepad_focused; then
+          "$qs" -p "$notepad_entry" ipc call notepad toggle
+        else
+          "$qs" -p "$notepad_entry" ipc call notepad present
+          hyprctl dispatch focuswindow class:cornice-notepad >/dev/null 2>&1 || true
+        fi
+        ;;
       status)
         "$qs" -c "$config" list
         ;;
       *)
         cat <<'USAGE'
-    usage: cornice [start|stop|restart|toggle|hide|calendar|media|audio|network|power|clipboard|sidebar|dnd|awake|profile|size <pct|+|->|apps|status]
+    usage: cornice [start|stop|restart|toggle|hide|calendar|media|audio|network|power|clipboard|sidebar|dnd|awake|profile|size <pct|+|->|apps|notepad [file]|status]
       toggle    show or hide the bar
       hide      close whatever is open (popover, tray menu, sidebar)
+      notepad   show the notepad, or hide it when it has focus; with a file, open it in a tab
     USAGE
         exit 2
         ;;
