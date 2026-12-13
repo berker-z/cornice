@@ -201,7 +201,7 @@ FocusScope {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         visible: input.text.length === 0
-                        text: "Search apps, windows and commands…"
+                        text: "Search apps and commands…"
                         color: Theme.alpha(Theme.fgMuted, 0.7)
                         elide: Text.ElideRight
                         font: input.font
@@ -261,7 +261,7 @@ FocusScope {
                     required property int idx
                     readonly property var item: view.results[idx] || null
                     readonly property bool isCurrent: idx === view.current
-                    readonly property bool hasIcon: item !== null && (item.kind === "app" || item.kind === "window")
+                    readonly property bool hasIcon: item !== null && item.kind === "app"
                     readonly property string iconSource: hasIcon && item.icon ? Quickshell.iconPath(item.icon, true) : ""
 
                     width: ListView.view.width
@@ -360,7 +360,6 @@ FocusScope {
                             visible: !row.isCurrent && view.searching
                             text: !row.item ? ""
                                 : row.item.kind === "app" ? "Application"
-                                : row.item.kind === "window" ? "Window"
                                 : row.item.kind === "calc" ? "Calculator"
                                 : "Command"
                             color: Theme.alpha(Theme.fgMuted, 0.75)
@@ -403,7 +402,7 @@ FocusScope {
 
                 Text {
                     Layout.alignment: Qt.AlignHCenter
-                    text: "Try an app name, a window title, a command like “dnd”, or = 12*7"
+                    text: "Try an app name, a command like “dnd”, or = 12*7"
                     color: Theme.fgMuted
                     font.family: Theme.font
                     font.pixelSize: Theme.fontSmall

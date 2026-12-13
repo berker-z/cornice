@@ -6,10 +6,11 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import qs
 
-// Everything the launcher searches and does. Three kinds of result:
+// Everything the launcher searches and does. Two kinds of result:
 //   app     – .desktop entries; if the app already has a window, Enter
-//             switches to it instead of starting a second copy
-//   window  – open windows, for apps with more than one (browser windows…)
+//             switches to it instead of starting a second copy (Ctrl+Enter
+//             starts another). Open windows get no rows of their own: the
+//             launcher is for starting things, not for listing what's open.
 //   command – cornice's own actions (DnD, power profile, headphones, theme,
 //             lock/suspend/…) plus a calculator for "= 2*3" style input
 // Scoring is a small fuzzy matcher (exact > prefix > word start > initials >
@@ -326,33 +327,9 @@ Singleton {
                 subtitle: wins.length > 0 ? "Running" + (workspaceOf(wins[0]) ? " · workspace " + workspaceOf(wins[0]) : "") : String(e.genericName || e.comment || ""),
                 icon: String(e.icon || ""),
                 hits: r.hits,
-                score: r.score + fr + (wins.length > 0 && q.length > 0 ? 20 : 0),
+                score: r.score + fr,
                 recent: fr,
-                section: wins.length > 0 ? "Open Windows" : "Applications"
-            });
-        }
-
-        // Windows: only where an app has several, or nothing matched an app.
-        for (var w = 0; w < windows.length; w++) {
-            var t = windows[w];
-            var cls = classOf(t);
-            var owner = DesktopEntries.heuristicLookup(cls);
-            var siblings = (groups[owner ? String(owner.id) : "class:" + cls] || []).length;
-            if (owner && siblings < 2)
-                continue;
-            var rw = q.length === 0 ? (siblings >= 2 ? { score: 0, hits: [] } : null) : best(q, [[t.title, 0.95, true], [cls, 0.8], [owner ? owner.name : "", 0.8]]);
-            if (!rw)
-                continue;
-            out.push({
-                kind: "window",
-                key: "win:" + t.address,
-                toplevel: t,
-                title: String(t.title || cls),
-                subtitle: (owner ? owner.name : cls) + (workspaceOf(t) ? " · workspace " + workspaceOf(t) : ""),
-                icon: iconFor(t),
-                hits: rw.hits,
-                score: rw.score - 5,
-                section: "Open Windows"
+                section: "Applications"
             });
         }
 
@@ -374,17 +351,13 @@ Singleton {
         }
 
         if (q.length === 0) {
-            // Open windows first, then most used, then A–Z.
+            // Most used first, then A–Z.
             out.sort(function(a, b) {
-                var oa = a.section === "Open Windows" ? 0 : 1;
-                var ob = b.section === "Open Windows" ? 0 : 1;
-                if (oa !== ob) return oa - ob;
                 if ((b.recent || 0) !== (a.recent || 0)) return (b.recent || 0) - (a.recent || 0);
                 return a.title.localeCompare(b.title);
             });
             out.forEach(function(o) {
-                if (o.section !== "Open Windows")
-                    o.section = (o.recent || 0) > 0 ? "Frequently Used" : "Applications";
+                o.section = (o.recent || 0) > 0 ? "Frequently Used" : "Applications";
             });
         } else {
             out.sort(function(a, b) {
@@ -401,8 +374,6 @@ Singleton {
             return "";
         if (item.kind === "app")
             return item.windows.length > 0 ? "Switch to" : "Open";
-        if (item.kind === "window")
-            return "Switch to";
         if (item.kind === "calc")
             return "Copy";
         return "Run";
@@ -419,8 +390,6 @@ Singleton {
                 focusWindow(item.windows[0]);
             else
                 item.entry.execute();
-        } else if (item.kind === "window") {
-            focusWindow(item.toplevel);
         } else {
             if (item.kind === "command")
                 remember(item.key);
