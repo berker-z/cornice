@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Bluetooth
 import qs
 import qs.services
 import qs.components
@@ -11,17 +10,6 @@ import qs.popovers
 // the toggle grid, sliders, now playing, notifications, theme.
 Rectangle {
     id: side
-
-    readonly property var btAdapter: (typeof Bluetooth !== "undefined" && Bluetooth) ? Bluetooth.defaultAdapter : null
-    readonly property bool btOn: btAdapter !== null && btAdapter.enabled
-    readonly property int btConnected: {
-        var list = (typeof Bluetooth !== "undefined" && Bluetooth && Bluetooth.devices) ? Bluetooth.devices.values : [];
-        var n = 0;
-        for (var i = 0; i < list.length; i++)
-            if (list[i] && list[i].connected)
-                n++;
-        return n;
-    }
 
     property real maxHeight: 0
 
@@ -80,12 +68,12 @@ Rectangle {
 
                 Toggle {
                     Layout.fillWidth: true
-                    icon: side.btOn ? "󰂯" : "󰂲"
+                    icon: Bt.powered ? "󰂯" : "󰂲"
                     label: "Bluetooth"
-                    checked: side.btOn
-                    enabled: side.btAdapter !== null
-                    stateText: !side.btOn ? "Off" : (side.btConnected > 0 ? side.btConnected + " connected" : "On")
-                    onClicked: if (side.btAdapter) side.btAdapter.enabled = !side.btAdapter.enabled
+                    checked: Bt.powered
+                    enabled: Bt.adapter !== null
+                    stateText: !Bt.powered ? "Off" : (Bt.connectedCount > 0 ? Bt.connectedCount + " connected" : "On")
+                    onClicked: Bt.toggle()
                 }
 
                 Toggle {

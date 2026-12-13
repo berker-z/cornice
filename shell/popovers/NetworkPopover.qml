@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Bluetooth
 import qs
 import qs.services
 import qs.components
@@ -16,53 +15,11 @@ Popover {
     property string expandedSsid: ""
     property string password: ""
 
-    readonly property var btAdapter: (typeof Bluetooth !== "undefined" && Bluetooth) ? Bluetooth.defaultAdapter : null
-    readonly property bool btOn: btAdapter !== null && btAdapter.enabled
-    readonly property var btDevices: {
-        var list = (typeof Bluetooth !== "undefined" && Bluetooth && Bluetooth.devices) ? Bluetooth.devices.values.slice() : [];
-        function rank(d) {
-            if (!d) return 4;
-            if (d.connected) return 0;
-            if (d.paired) return 1;
-            if ((d.deviceName || d.name || "").length > 0) return 2;
-            return 3;
-        }
-        list.sort(function(a, b) {
-            var r = rank(a) - rank(b);
-            if (r !== 0) return r;
-            return String((a && (a.deviceName || a.name)) || "").localeCompare(String((b && (b.deviceName || b.name)) || ""));
-        });
-        return list.slice(0, 6);
-    }
-    readonly property int btConnected: btDevices.filter(function(d) { return d && d.connected; }).length
-
     Component.onCompleted: {
         Wifi.wanted = true;
         Wifi.refresh();
     }
     Component.onDestruction: Wifi.wanted = false
-
-    function btName(d) {
-        return d ? (d.deviceName || d.name || d.address || "Unknown device") : "";
-    }
-
-    function btMeta(d) {
-        if (!d)
-            return "";
-        var parts = [d.connected ? "Connected" : (d.paired ? "Paired" : "Not paired")];
-        if (d.batteryAvailable) {
-            var b = d.battery <= 1 ? d.battery * 100 : d.battery;
-            if (b > 0)
-                parts.push(Math.round(b) + "%");
-        }
-        return parts.join(" · ");
-    }
-
-    Timer {
-        id: btScanStop
-        interval: 25000
-        onTriggered: if (pop.btAdapter) pop.btAdapter.discovering = false
-    }
 
     // ---- Wi-Fi ---------------------------------------------------------------
     Card {
@@ -229,8 +186,8 @@ Popover {
             spacing: Theme.gap
 
             Text {
-                text: pop.btOn ? (pop.btConnected > 0 ? "󰂱" : "󰂯") : "󰂲"
-                color: pop.btOn ? Theme.accent : Theme.fgMuted
+                text: Bt.powered ? (Bt.connectedCount > 0 ? "󰂱" : "󰂯") : "󰂲"
+                color: Bt.powered ? Theme.accent : Theme.fgMuted
                 font.family: Theme.font
                 font.pixelSize: Math.round(17 * Theme.s)
             }
@@ -250,10 +207,10 @@ Popover {
 
                 Text {
                     Layout.fillWidth: true
-                    text: !pop.btAdapter ? "No adapter"
-                        : !pop.btOn ? "Off"
-                        : pop.btAdapter.discovering ? "Scanning…"
-                        : pop.btConnected > 0 ? pop.btConnected + " connected"
+                    text: !Bt.adapter ? "No adapter"
+                        : !Bt.powered ? "Off"
+                        : Bt.scanning ? "Scanning…"
+                        : Bt.connectedCount > 0 ? Bt.connectedCount + " connected"
                         : "Not connected"
                     color: Theme.fgMuted
                     elide: Text.ElideRight
@@ -265,48 +222,49 @@ Popover {
             Button {
                 icon: "󰑓"
                 flat: true
-                enabled: pop.btOn
-                active: pop.btOn && pop.btAdapter.discovering
-                onClicked: {
-                    pop.btAdapter.discovering = !pop.btAdapter.discovering;
-                    if (pop.btAdapter.discovering)
-                        btScanStop.restart();
-                    else
-                        btScanStop.stop();
-                }
+                enabled: Bt.powered
+                active: Bt.scanning
+                onClicked: Bt.toggleScan()
             }
 
             Switch {
-                checked: pop.btOn
-                enabled: pop.btAdapter !== null
-                onToggled: if (pop.btAdapter) pop.btAdapter.enabled = !pop.btAdapter.enabled
+                checked: Bt.powered
+                enabled: Bt.adapter !== null
+                onToggled: Bt.toggle()
             }
         }
 
         ColumnLayout {
             Layout.fillWidth: true
-            visible: pop.btOn
+            visible: Bt.powered
             spacing: Math.round(2 * Theme.s)
 
+            // Whole row and the button do the same thing; the button is
+            // there so the action is visible, not hidden in grey text.
             Repeater {
-                model: pop.btDevices
+                model: Bt.devices
 
                 ListRow {
+                    id: dev
+
                     required property var modelData
+                    readonly property bool busy: Bt.busy(modelData)
 
                     Layout.fillWidth: true
-                    icon: modelData.connected ? "󰸞" : "󰂯"
-                    title: pop.btName(modelData)
-                    subtitle: pop.btMeta(modelData)
-                    trailingText: modelData.connected ? "Disconnect" : (modelData.paired ? "Connect" : "Pair")
+                    icon: modelData.connected ? "󰂱" : "󰂯"
+                    title: Bt.name(modelData)
+                    subtitle: Bt.status(modelData)
                     selected: modelData.connected
-                    onClicked: {
-                        if (modelData.connected)
-                            modelData.disconnect();
-                        else if (modelData.paired)
-                            modelData.connect();
-                        else
-                            modelData.pair();
+                    onClicked: Bt.activate(modelData)
+
+                    Button {
+                        anchors.verticalCenter: parent.verticalCenter
+                        size: Math.round(26 * Theme.s)
+                        labelSize: Theme.fontSmall
+                        enabled: !dev.busy
+                        active: !dev.modelData.connected && !dev.busy
+                        label: dev.busy ? "…" : dev.modelData.connected ? "Disconnect" : dev.modelData.paired ? "Connect" : "Pair"
+                        onClicked: Bt.activate(dev.modelData)
                     }
                 }
             }
@@ -314,8 +272,8 @@ Popover {
             Text {
                 Layout.fillWidth: true
                 Layout.margins: Math.round(8 * Theme.s)
-                visible: pop.btDevices.length === 0
-                text: pop.btAdapter && pop.btAdapter.discovering ? "Searching…" : "No devices"
+                visible: Bt.devices.length === 0
+                text: Bt.scanning ? "Searching…" : "No devices — press 󰑓 to scan"
                 color: Theme.fgMuted
                 font.family: Theme.font
                 font.pixelSize: Theme.fontSize

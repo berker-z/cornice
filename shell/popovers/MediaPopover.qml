@@ -5,8 +5,8 @@ import qs
 import qs.services
 import qs.components
 
-// Now playing + the two audio sliders. Same content the sidebar shows, so
-// this is the place for quick control and the sidebar just embeds it.
+// Now playing, the output picker (incl. one-click Bluetooth headphones) and
+// the two audio sliders. The sliders are the same block the sidebar embeds.
 Popover {
     id: pop
 
@@ -17,6 +17,10 @@ Popover {
     }
 
     Divider {}
+
+    AudioOutputs {
+        Layout.fillWidth: true
+    }
 
     AudioControls {
         Layout.fillWidth: true
