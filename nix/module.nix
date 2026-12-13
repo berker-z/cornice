@@ -163,6 +163,10 @@
         start
         "$qs" -c "$config" ipc call bar "$1"
         ;;
+      profile)
+        start
+        "$qs" -c "$config" ipc call bar cycleProfile
+        ;;
       apps | launcher)
         start
         fuzzel >/dev/null 2>&1 &
@@ -172,7 +176,7 @@
         ;;
       *)
         cat <<'USAGE'
-    usage: cornice [start|stop|restart|toggle|hide|calendar|media|audio|network|power|clipboard|sidebar|dnd|awake|apps|status]
+    usage: cornice [start|stop|restart|toggle|hide|calendar|media|audio|network|power|clipboard|sidebar|dnd|awake|profile|apps|status]
       toggle    show or hide the bar
       hide      close whatever is open (popover, tray menu, sidebar)
     USAGE

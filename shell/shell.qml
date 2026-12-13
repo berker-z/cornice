@@ -83,6 +83,11 @@ ShellRoot {
             Status.toggleKeepAwake();
         }
 
+        // Same cycle as clicking the power-profile item; Fn+F5 calls this.
+        function cycleProfile(): void {
+            PowerProfile.cycle();
+        }
+
         // `qs -c cornice ipc call bar battery 42 discharging` — preview the
         // battery item on a machine without one; percent "off" removes it.
         function battery(pct: string, state: string): void {
