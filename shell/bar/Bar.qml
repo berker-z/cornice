@@ -308,7 +308,6 @@ PanelWindow {
                     icon: PowerProfile.icon
                     label: PowerProfile.label
                     flat: true
-                    enabled: !PowerProfile.busy
                     size: Math.round(24 * Theme.s)
                     labelSize: Theme.fontSmall
                     onClicked: PowerProfile.cycle()
