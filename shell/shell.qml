@@ -39,6 +39,19 @@ ShellRoot {
         }
     }
 
+    // Super+R arrives here straight from Hyprland (hl.dsp.global), with no
+    // process in between; going through the cornice wrapper costs ~250 ms of
+    // hyprctl/jq/qs start-up before anything draws.
+    GlobalShortcut {
+        appid: "cornice"
+        name: "launcher"
+        description: "Open the cornice launcher"
+        onPressed: {
+            var mon = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : (Quickshell.screens.length > 0 ? Quickshell.screens[0].name : "");
+            Panels.togglePopover(mon, "launcher", 0);
+        }
+    }
+
     IpcHandler {
         target: "bar"
 

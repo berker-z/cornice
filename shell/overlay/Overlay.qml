@@ -19,6 +19,9 @@ PanelWindow {
     readonly property bool active: Panels.anyOpen && Panels.monitor === monitor
     readonly property real margin: Math.round(6 * Theme.s)
     readonly property real top: Theme.barHeight + Math.round(2 * Theme.s)
+    // The launcher appears at once: it is typed into immediately, and a
+    // fade there reads as lag. Popovers keep the short fade.
+    readonly property bool instant: Panels.popover === "launcher" || popoverName === "launcher"
 
     // Stay mapped for one fade after closing so the fade-out shows. What was
     // open is latched so the content survives until the window unmaps.
@@ -107,10 +110,12 @@ PanelWindow {
         anchors.topMargin: overlay.active ? 0 : -Math.round(6 * Theme.s)
 
         Behavior on opacity {
+            enabled: !overlay.instant
             NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
         }
 
         Behavior on anchors.topMargin {
+            enabled: !overlay.instant
             NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
         }
 
