@@ -60,11 +60,18 @@ Singleton {
 
     // Single global UI scale. Sizes below are designed for ~1280 rows; a
     // 1440p screen runs at 1.125 (15px body text, 38px bar), 1080p at 0.9.
-    readonly property real s: {
+    // `userScale` (the Size control in the sidebar) multiplies that, and is
+    // saved per machine next to the theme, so laptop and desktop each keep
+    // their own.
+    readonly property real autoScale: {
         var screens = Quickshell.screens;
         var h = screens.length > 0 ? screens[0].height : 1440;
         return Math.max(0.9, Math.min(1.25, h / 1280));
     }
+    property real userScale: 1.0
+    readonly property real minUserScale: 0.7
+    readonly property real maxUserScale: 1.5
+    readonly property real s: autoScale * userScale
 
     readonly property string font: "Iosevka Nerd Font"
     readonly property int fontSize: Math.round(13 * s)
@@ -88,15 +95,37 @@ Singleton {
         for (var i = 0; i < options.length; i++) {
             if (options[i].id === id) {
                 name = id;
-                saveProc.command = ["sh", "-c", "d=${XDG_STATE_HOME:-$HOME/.local/state}/cornice; mkdir -p \"$d\"; printf '%s\\n' \"$1\" > \"$d/theme\"", "sh", id];
-                saveProc.running = true;
+                save("theme", id);
                 return;
             }
         }
     }
 
+    // Size steps of 5%; whole percents so it never drifts (1.1500000001).
+    function setScale(v) {
+        var pct = Math.round(Math.max(minUserScale, Math.min(maxUserScale, v)) * 20) * 5;
+        userScale = pct / 100;
+        save("scale", String(pct));
+    }
+
+    function stepScale(delta) {
+        setScale(userScale + delta * 0.05);
+    }
+
+    function save(file, value) {
+        Quickshell.execDetached(["sh", "-c", "d=${XDG_STATE_HOME:-$HOME/.local/state}/cornice; mkdir -p \"$d\"; printf '%s\\n' \"$2\" > \"$d/$1\"", "sh", file, value]);
+    }
+
     Process {
-        id: saveProc
+        running: true
+        command: ["sh", "-c", "cat \"${XDG_STATE_HOME:-$HOME/.local/state}/cornice/scale\" 2>/dev/null || printf 100"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var pct = parseInt(this.text.trim(), 10);
+                if (pct >= theme.minUserScale * 100 && pct <= theme.maxUserScale * 100)
+                    theme.userScale = pct / 100;
+            }
+        }
     }
 
     Process {

@@ -152,6 +152,32 @@ Rectangle {
 
             Header {
                 Layout.fillWidth: true
+                title: "Size"
+                subtitle: Math.round(Theme.userScale * 100) + "% · this machine"
+
+                Button {
+                    visible: Math.round(Theme.userScale * 100) !== 100
+                    icon: "󰑓"
+                    flat: true
+                    tooltip: "Reset to 100%"
+                    onClicked: Theme.setScale(1)
+                }
+
+                Button {
+                    icon: "󰍴"
+                    enabled: Theme.userScale > Theme.minUserScale + 0.001
+                    onClicked: Theme.stepScale(-1)
+                }
+
+                Button {
+                    icon: "󰐕"
+                    enabled: Theme.userScale < Theme.maxUserScale - 0.001
+                    onClicked: Theme.stepScale(1)
+                }
+            }
+
+            Header {
+                Layout.fillWidth: true
                 title: "Theme"
                 subtitle: Theme.options.find(function(o) { return o.id === Theme.name; }).label
             }

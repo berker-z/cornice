@@ -97,6 +97,15 @@ ShellRoot {
             Status.toggleKeepAwake();
         }
 
+        // `... ipc call bar size 110` sets the UI size in percent; "+" and
+        // "-" step it by 5%, like the sidebar's Size buttons.
+        function size(pct: string): void {
+            if (pct === "+" || pct === "-")
+                Theme.stepScale(pct === "+" ? 1 : -1);
+            else if (!isNaN(parseInt(pct, 10)))
+                Theme.setScale(parseInt(pct, 10) / 100);
+        }
+
         // Same cycle as clicking the power-profile item; Fn+F5 calls this.
         function cycleProfile(): void {
             PowerProfile.cycle();
