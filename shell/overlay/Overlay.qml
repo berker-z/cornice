@@ -5,6 +5,7 @@ import qs
 import qs.services
 import qs.popovers
 import qs.sidebar
+import qs.launcher
 
 // Full-screen layer that exists only while something is open. Anything
 // drawn here (popover, tray menu, sidebar) sits on top of a click-catcher
@@ -113,9 +114,17 @@ PanelWindow {
             NumberAnimation { duration: 90; easing.type: Easing.OutCubic }
         }
 
+        // The launcher dims everything behind it; other surfaces do not.
+        Rectangle {
+            anchors.fill: parent
+            anchors.topMargin: -Math.round(6 * Theme.s)
+            visible: overlay.popoverName === "launcher"
+            color: Theme.alpha("#000000", 0.22)
+        }
+
         Loader {
             id: popover
-            active: overlay.popoverName.length > 0 && overlay.shown
+            active: overlay.popoverName.length > 0 && overlay.popoverName !== "launcher" && overlay.shown
             x: overlay.clampX(width)
             y: overlay.top
             sourceComponent: overlay.popoverName === "calendar" ? calendarPopover
@@ -124,6 +133,17 @@ PanelWindow {
                 : overlay.popoverName === "clipboard" ? clipboardPopover
                 : overlay.popoverName === "power" ? powerPopover
                 : null
+            onLoaded: item.forceActiveFocus()
+        }
+
+        Loader {
+            active: overlay.popoverName === "launcher" && overlay.shown
+            width: Math.min(Math.round(640 * Theme.s), overlay.width - overlay.margin * 2)
+            x: (overlay.width - width) / 2
+            y: Math.round(overlay.height * 0.2)
+            sourceComponent: LauncherView {
+                monitor: overlay.monitor
+            }
             onLoaded: item.forceActiveFocus()
         }
 

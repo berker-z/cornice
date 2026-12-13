@@ -168,8 +168,7 @@
         "$qs" -c "$config" ipc call bar cycleProfile
         ;;
       apps | launcher)
-        start
-        fuzzel >/dev/null 2>&1 &
+        call toggle launcher
         ;;
       status)
         "$qs" -c "$config" list

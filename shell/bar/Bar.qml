@@ -73,10 +73,7 @@ PanelWindow {
                     icon: "󰀻"
                     flat: true
                     size: Math.round(24 * Theme.s)
-                    onClicked: {
-                        Panels.closeAll();
-                        Quickshell.execDetached(["fuzzel"]);
-                    }
+                    onClicked: bar.open("launcher", parent)
                 }
 
                 Workspaces {

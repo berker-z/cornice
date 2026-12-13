@@ -31,6 +31,17 @@ Singleton {
         PowerProfiles.profile = profile === "quiet" ? PowerProfile.Balanced : profile === "balanced" ? PowerProfile.Performance : PowerProfile.PowerSaver;
     }
 
+    // "quiet" / "balanced" / "performance", as `profile` reports them.
+    function set(cls) {
+        if (mockClass.length > 0) {
+            mock(cls);
+            return;
+        }
+        if (!PowerProfiles.hasPerformanceProfile)
+            return;
+        PowerProfiles.profile = cls === "quiet" ? PowerProfile.PowerSaver : cls === "performance" ? PowerProfile.Performance : PowerProfile.Balanced;
+    }
+
     function mock(cls) {
         mockClass = cls === "quiet" || cls === "balanced" || cls === "performance" ? cls : "";
     }
