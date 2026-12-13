@@ -29,6 +29,7 @@ ShellRoot {
             case "openwindow":
             case "activewindow":
             case "activewindowv2":
+            case "fullscreen":
             case "monitoradded":
             case "monitorremoved":
                 Hyprland.refreshMonitors();

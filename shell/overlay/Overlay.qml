@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs
 import qs.services
@@ -58,8 +59,16 @@ PanelWindow {
         }
     }
 
+    // Stay mapped while idle (empty input mask, no keyboard focus, nothing
+    // drawn): creating the full-screen surface on every open cost ~130 ms
+    // before the first frame, staying mapped makes it ~30 ms. The exception
+    // is a fullscreen window on this monitor, where any layer above it would
+    // block direct scanout; there the surface is only mapped while in use.
+    readonly property var hyprMonitor: Hyprland.monitorFor(modelData)
+    readonly property bool fullscreenApp: hyprMonitor !== null && hyprMonitor.activeWorkspace !== null && hyprMonitor.activeWorkspace.hasFullscreen
+
     screen: modelData
-    visible: shown
+    visible: shown || !fullscreenApp
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
