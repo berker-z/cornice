@@ -11,6 +11,10 @@ end)
 -- compositor's layer fade on top of it was what made opening feel slow.
 hl.layer_rule({ match = { namespace = "cornice-overlay" }, no_anim = true })
 
+-- The notepad is a quick scratch window: floating and centred over whatever
+-- is open, at the size it asks for, rather than taking a tile.
+hl.window_rule({ match = { class = "^(cornice-notepad)$" }, float = true, center = true })
+
 hl.bind(mainMod .. " + ALT + B", hl.dsp.exec_cmd(cornice .. " restart"))
 hl.bind(mainMod .. " + ALT + P", hl.dsp.exec_cmd(cornice .. " toggle"))
 hl.bind(mainMod .. " + ALT + SHIFT + P", hl.dsp.exec_cmd(cornice .. " restart"))

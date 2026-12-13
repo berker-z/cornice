@@ -327,6 +327,26 @@ FloatingWindow {
     Shortcut { sequence: "Ctrl+0"; onActivated: win.fontSize = 15 }
     Shortcut { sequence: "Alt+Z"; onActivated: win.wrap = !win.wrap }
 
+    // Esc peels back one layer: the font picker, the unsaved-changes
+    // question, the find or go-to bar, and then the window itself, which
+    // hides (everything is saved first, and Super+N brings it back).
+    Shortcut {
+        sequence: "Escape"
+        onActivated: {
+            if (fontPicker.visible)
+                fontPicker.close();
+            else if (confirm.visible) {
+                confirm.index = -1;
+                win.focusEditor();
+            } else if (findBar.visible)
+                findBar.close();
+            else if (gotoBar.visible)
+                gotoBar.close();
+            else
+                win.visible = false;
+        }
+    }
+
     Repeater {
         model: 9
         Item {
