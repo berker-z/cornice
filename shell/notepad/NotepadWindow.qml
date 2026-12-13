@@ -387,7 +387,10 @@ FloatingWindow {
                     model: tabs
                     currentIndex: win.current
 
-                    delegate: Rectangle {
+                    // Full strip height, background centred inside: the view
+                    // owns a delegate's x and y, so a delegate can't centre
+                    // itself with y (only the first one kept it).
+                    delegate: Item {
                         id: tab
 
                         required property int index
@@ -397,11 +400,17 @@ FloatingWindow {
 
                         readonly property bool isCurrent: index === win.current
 
-                        y: Math.round((strip.height - height) / 2)
-                        height: Math.round(28 * Theme.s)
+                        height: strip.height
                         width: Math.min(Math.round(200 * Theme.s), tabRow.implicitWidth + Math.round(16 * Theme.s))
-                        radius: Theme.controlRadius
-                        color: isCurrent ? Theme.surface : (tabArea.containsMouse ? Theme.hover : "transparent")
+
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            height: Math.round(28 * Theme.s)
+                            radius: Theme.controlRadius
+                            color: tab.isCurrent ? Theme.surface : (tabArea.containsMouse ? Theme.hover : "transparent")
+                        }
 
                         MouseArea {
                             id: tabArea
