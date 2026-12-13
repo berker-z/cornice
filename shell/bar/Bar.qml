@@ -87,16 +87,25 @@ PanelWindow {
             }
 
             // Media island: [volume] [state glyph] [artist — title].
-            // Left click on the title toggles play/pause, wheel on it skips
-            // tracks, wheel on the slider is volume, right click anywhere
-            // opens the media popover. The slider sits first so it never
-            // moves when the title changes width.
+            // The volume slider is always there; the glyph and title only
+            // while Spotify has a track. The slider handles its own clicks
+            // and wheel (volume); everywhere else on the island a left click
+            // toggles play/pause (or launches Spotify when it is closed),
+            // wheel skips tracks, right click opens the media popover. The
+            // slider sits first so it never moves when the title changes.
             Island {
                 id: mediaIsland
-                visible: Media.active && Media.label.length > 0
                 highlighted: bar.popoverOpen("media")
                 padding: Math.round(10 * Theme.s)
+                wheelEnabled: true
+                onClicked: Media.toggle()
                 onRightClicked: bar.open("media", mediaIsland)
+                onWheeled: function(w) {
+                    if (w.angleDelta.y > 0)
+                        Media.next();
+                    else
+                        Media.previous();
+                }
 
                 Slider {
                     anchors.verticalCenter: parent.verticalCenter
@@ -111,6 +120,7 @@ PanelWindow {
                 }
 
                 Text {
+                    visible: Media.active && Media.label.length > 0
                     anchors.verticalCenter: parent.verticalCenter
                     leftPadding: Math.round(8 * Theme.s)
                     rightPadding: Math.round(6 * Theme.s)
@@ -121,6 +131,7 @@ PanelWindow {
                 }
 
                 Text {
+                    visible: Media.active && Media.label.length > 0
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(Math.round(260 * Theme.s), implicitWidth)
                     text: Media.label
@@ -128,24 +139,6 @@ PanelWindow {
                     elide: Text.ElideRight
                     font.family: Theme.font
                     font.pixelSize: Theme.fontSize
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton
-                        onClicked: function(mouse) {
-                            if (mouse.button === Qt.RightButton)
-                                bar.open("media", mediaIsland);
-                            else
-                                Media.toggle();
-                        }
-                        onWheel: function(w) {
-                            if (w.angleDelta.y > 0)
-                                Media.next();
-                            else
-                                Media.previous();
-                        }
-                    }
                 }
             }
         }

@@ -8,9 +8,13 @@ Rectangle {
     default property alias content: row.data
     property real padding: Math.round(6 * Theme.s)
     property bool highlighted: false
+    // Off by default so wheel events still reach whatever sits behind an
+    // island that does not handle them.
+    property bool wheelEnabled: false
 
     signal clicked()
     signal rightClicked()
+    signal wheeled(var wheel)
 
     implicitWidth: row.implicitWidth + padding * 2
     implicitHeight: Theme.islandHeight
@@ -33,6 +37,12 @@ Rectangle {
                 island.rightClicked();
             else
                 island.clicked();
+        }
+        onWheel: function(w) {
+            if (island.wheelEnabled)
+                island.wheeled(w);
+            else
+                w.accepted = false;
         }
     }
 
