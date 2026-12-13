@@ -282,9 +282,9 @@ Popover {
     }
 
     // ---- Tailscale exit nodes ----------------------------------------------------
-    // Every exit node the tailnet offers, by machine name; pick one to route
-    // through it, pick it again (or flip the switch) to go direct. Hidden
-    // when Tailscale is absent or offers none.
+    // One choice: where traffic leaves the machine. "Direct" plus every exit
+    // node the tailnet offers; the highlighted row is the current one, and
+    // clicking a row switches to it. Hidden when Tailscale offers none.
     Card {
         visible: Status.exitNodes.length > 0
 
@@ -314,18 +314,12 @@ Popover {
 
                 Text {
                     Layout.fillWidth: true
-                    text: Status.exitBusy ? "Switching…" : Status.exitNode ? "Via " + Status.exitNode.name : "Off · direct connection"
+                    text: Status.exitBusy ? "Switching…" : Status.exitNode ? "Traffic goes through " + Status.exitNode.name : "Traffic goes out directly"
                     color: Theme.fgMuted
                     elide: Text.ElideRight
                     font.family: Theme.font
                     font.pixelSize: Theme.fontSmall
                 }
-            }
-
-            Switch {
-                checked: Status.vpn
-                enabled: !Status.exitBusy
-                onToggled: Status.toggleExitNode()
             }
         }
 
@@ -333,32 +327,29 @@ Popover {
             Layout.fillWidth: true
             spacing: Math.round(2 * Theme.s)
 
+            ListRow {
+                Layout.fillWidth: true
+                icon: !Status.exitNode ? "󰸞" : "󰖟"
+                title: "Direct"
+                subtitle: "No exit node"
+                selected: !Status.exitNode
+                onClicked: if (Status.exitNode && !Status.exitBusy) Status.useExitNode(null)
+            }
+
             Repeater {
                 model: Status.exitNodes
 
                 ListRow {
-                    id: exitRow
-
                     required property var modelData
+                    readonly property bool usable: modelData.online || modelData.active
 
                     Layout.fillWidth: true
-                    icon: modelData.active ? "󰦝" : "󰖟"
+                    icon: modelData.active ? "󰸞" : "󰦝"
                     title: modelData.name
-                    subtitle: modelData.active ? "Routing all traffic · " + modelData.ip
-                        : modelData.online ? modelData.ip : "Offline"
+                    subtitle: modelData.online ? modelData.ip : "Offline"
                     selected: modelData.active
-                    opacity: modelData.online || modelData.active ? 1 : 0.55
-                    onClicked: if (!Status.exitBusy && (modelData.online || modelData.active)) Status.useExitNode(modelData.active ? null : modelData)
-
-                    Button {
-                        anchors.verticalCenter: parent.verticalCenter
-                        size: Math.round(26 * Theme.s)
-                        labelSize: Theme.fontSmall
-                        enabled: !Status.exitBusy && (exitRow.modelData.online || exitRow.modelData.active)
-                        active: !exitRow.modelData.active && exitRow.modelData.online
-                        label: Status.exitBusy ? "…" : exitRow.modelData.active ? "Stop" : "Use"
-                        onClicked: Status.useExitNode(exitRow.modelData.active ? null : exitRow.modelData)
-                    }
+                    opacity: usable ? 1 : 0.55
+                    onClicked: if (usable && !modelData.active && !Status.exitBusy) Status.useExitNode(modelData)
                 }
             }
         }
