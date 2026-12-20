@@ -80,7 +80,7 @@ Singleton {
     readonly property int iconSize: Math.round(14 * s)
 
     readonly property real barHeight: Math.round(34 * s)
-    readonly property real islandHeight: Math.round(28 * s)
+    readonly property real islandHeight: Math.round(32 * s)
     readonly property real islandRadius: Math.round(8 * s)
     readonly property real popoverRadius: Math.round(10 * s)
     readonly property real controlRadius: Math.round(7 * s)

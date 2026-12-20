@@ -166,6 +166,7 @@ PanelWindow {
                 color: Theme.fg
                 font.family: Theme.font
                 font.pixelSize: Theme.fontSize
+                font.weight: Font.DemiBold
                 font.features: { "tnum": 1 }
             }
 
