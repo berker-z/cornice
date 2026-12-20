@@ -146,6 +146,7 @@ PanelWindow {
                 : overlay.popoverName === "network" ? networkPopover
                 : overlay.popoverName === "clipboard" ? clipboardPopover
                 : overlay.popoverName === "power" ? powerPopover
+                : overlay.popoverName === "repos" ? reposPopover
                 : null
             onLoaded: item.forceActiveFocus()
         }
@@ -188,4 +189,5 @@ PanelWindow {
     Component { id: networkPopover; NetworkPopover { maxHeight: overlay.height - overlay.top - overlay.margin } }
     Component { id: clipboardPopover; ClipboardPopover { maxHeight: Math.min(Math.round(520 * Theme.s), overlay.height - overlay.top - overlay.margin) } }
     Component { id: powerPopover; PowerPopover {} }
+    Component { id: reposPopover; ReposPopover { maxHeight: overlay.height - overlay.top - overlay.margin } }
 }

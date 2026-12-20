@@ -194,8 +194,44 @@ PanelWindow {
             }
         }
 
+        // ---- watched git folders: only while one needs attention -------------
+        // Also shown until the list is set up, so there is a way in; after
+        // that the launcher's "Folders" opens it while everything is in sync.
+        Island {
+            id: reposIsland
+            visible: Repos.loaded && (Repos.attention || Repos.paths.length === 0)
+            anchors.right: rightIsland.left
+            anchors.rightMargin: Math.round(6 * Theme.s)
+            anchors.verticalCenter: parent.verticalCenter
+            padding: Math.round(10 * Theme.s)
+            highlighted: bar.popoverOpen("repos")
+            onClicked: bar.open("repos", reposIsland)
+
+            component Count: Text {
+                anchors.verticalCenter: parent.verticalCenter
+                font.family: Theme.font
+                font.pixelSize: Theme.fontSmall
+                font.features: { "tnum": 1 }
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "󰊢"
+                color: Theme.fgMuted
+                font.family: Theme.font
+                font.pixelSize: Theme.iconSize
+            }
+
+            Count { visible: Repos.behind > 0; text: "↓" + Repos.behind; color: Theme.yellow }
+            Count { visible: Repos.ahead > 0; text: "↑" + Repos.ahead; color: Theme.accent }
+            Count { visible: Repos.dirty > 0; text: "●"; color: Theme.orange }
+            Count { visible: Repos.systemBehind > 0 && Repos.behind === 0; text: "󰑓"; color: Theme.purple }
+            Count { visible: Repos.stale > 0; text: "!"; color: Theme.red }
+        }
+
         // ---- right: battery, status, tray, network, audio, clipboard, centre, power ----
         Island {
+            id: rightIsland
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
 
