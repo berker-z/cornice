@@ -194,41 +194,6 @@ PanelWindow {
             }
         }
 
-        // ---- watched git folders: only while one needs attention -------------
-        // Also shown until the list is set up, so there is a way in; after
-        // that the launcher's "Folders" opens it while everything is in sync.
-        Island {
-            id: reposIsland
-            visible: Repos.loaded && (Repos.attention || Repos.paths.length === 0)
-            anchors.right: rightIsland.left
-            anchors.rightMargin: Math.round(6 * Theme.s)
-            anchors.verticalCenter: parent.verticalCenter
-            padding: Math.round(10 * Theme.s)
-            highlighted: bar.popoverOpen("repos")
-            onClicked: bar.open("repos", reposIsland)
-
-            component Count: Text {
-                anchors.verticalCenter: parent.verticalCenter
-                font.family: Theme.font
-                font.pixelSize: Theme.fontSmall
-                font.features: { "tnum": 1 }
-            }
-
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: "󰊢"
-                color: Theme.fgMuted
-                font.family: Theme.font
-                font.pixelSize: Theme.iconSize
-            }
-
-            Count { visible: Repos.behind > 0; text: "↓" + Repos.behind; color: Theme.yellow }
-            Count { visible: Repos.ahead > 0; text: "↑" + Repos.ahead; color: Theme.accent }
-            Count { visible: Repos.dirty > 0; text: "●"; color: Theme.orange }
-            Count { visible: Repos.systemBehind > 0 && Repos.behind === 0; text: "󰑓"; color: Theme.purple }
-            Count { visible: Repos.stale > 0; text: "!"; color: Theme.red }
-        }
-
         // ---- right: battery, status, tray, network, audio, clipboard, centre, power ----
         Island {
             id: rightIsland
@@ -271,6 +236,33 @@ PanelWindow {
                     height: Math.round(14 * Theme.s)
                     color: Theme.border
                 }
+            }
+
+            // Watched git folders: a muted icon while everything is in sync,
+            // counts tinted by the most urgent state otherwise.
+            Button {
+                id: reposButton
+                visible: Repos.loaded
+                anchors.verticalCenter: parent.verticalCenter
+                icon: "󰊢"
+                label: [
+                    Repos.behind > 0 ? "↓" + Repos.behind : "",
+                    Repos.ahead > 0 ? "↑" + Repos.ahead : "",
+                    Repos.dirty > 0 ? "●" : "",
+                    Repos.systemBehind > 0 && Repos.behind === 0 ? "󰑓" : "",
+                    Repos.stale > 0 ? "!" : ""
+                ].filter(function(x) { return x.length > 0; }).join(" ")
+                tint: Repos.stale > 0 ? Theme.red
+                    : Repos.behind > 0 ? Theme.yellow
+                    : Repos.dirty > 0 ? Theme.orange
+                    : Repos.ahead > 0 ? Theme.accent
+                    : Repos.systemBehind > 0 ? Theme.purple
+                    : "transparent"
+                flat: true
+                active: bar.popoverOpen("repos")
+                size: Math.round(24 * Theme.s)
+                labelSize: Theme.fontSmall
+                onClicked: bar.open("repos", reposButton)
             }
 
             Button {
