@@ -109,6 +109,29 @@ Popover {
         }
     }
 
+    // Cornice's own entry, above the app's menu.
+    ListRow {
+        readonly property string key: Settings.trayKey(Panels.trayItem)
+        readonly property bool hidden: Settings.isTrayHidden(key)
+
+        visible: Panels.trayItem !== null && key.length > 0
+        Layout.fillWidth: true
+        implicitHeight: Math.round(32 * Theme.s)
+        icon: hidden ? "󰈈" : "󰈉"
+        title: hidden ? "Show in bar" : "Hide from bar"
+        onClicked: {
+            Settings.setTrayHidden(key, !hidden);
+            Panels.closeAll();
+        }
+    }
+
+    Rectangle {
+        visible: Panels.trayItem !== null
+        Layout.fillWidth: true
+        Layout.preferredHeight: 1
+        color: Theme.border
+    }
+
     Flickable {
         Layout.fillWidth: true
         Layout.preferredHeight: Math.min(list.implicitHeight, menu.maxHeight - Theme.pad * 2)

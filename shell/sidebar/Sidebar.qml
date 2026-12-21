@@ -45,6 +45,13 @@ Rectangle {
                 subtitle: Qt.formatDateTime(new Date(), "dddd, d MMMM") + (Battery.present ? "  ·  " + Battery.icon + " " + Battery.percent + "%, " + Battery.timeText : "")
 
                 Button {
+                    icon: "󰒓"
+                    flat: true
+                    tooltip: "Cornice settings"
+                    onClicked: Settings.open(Panels.monitor)
+                }
+
+                Button {
                     icon: "󰅖"
                     flat: true
                     onClicked: Panels.closeAll()

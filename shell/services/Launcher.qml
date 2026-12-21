@@ -248,6 +248,7 @@ Singleton {
         add("clipboard", "Clipboard History", "Search copied text and images", "󰅌", "clipboard paste history copy", function(mon) { launcher.openSurface(mon, "clipboard"); });
         add("repos", "Folders", Repos.attention ? "Something to pull, push or commit" : "Watched git folders · all in sync", "󰊢", "git repos repositories folders sync pull push dotfiles behind", function(mon) { launcher.openSurface(mon, "repos"); });
         add("calendar", "Calendar", "Open the calendar", "󰃭", "calendar date month", function(mon) { launcher.openSurface(mon, "calendar"); });
+        add("settings", "Cornice Settings", "Tray icons and more", "󰒓", "settings preferences config tray hide icons cornice", function(mon) { launcher.openSurface(mon, "settings"); });
         add("sidebar", "Control Center", "Toggles, sliders, notifications", "󰒓", "control center sidebar settings quick", function(mon) { Panels.toggleSidebar(mon); });
 
         add("lock", "Lock Screen", "Lock this session", "󰌾", "lock screen hyprlock", function() { launcher.shell("hyprlock"); });

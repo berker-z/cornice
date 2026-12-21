@@ -15,6 +15,8 @@ Singleton {
     property real anchorX: 0
     property bool sidebar: false
     property var trayMenu: null
+    // The tray item whose menu is open, for the menu's own "Hide from bar".
+    property var trayItem: null
     property bool barHidden: false
     property bool notifsCollapsed: false
 
@@ -24,6 +26,7 @@ Singleton {
         popover = "";
         sidebar = false;
         trayMenu = null;
+        trayItem = null;
     }
 
     function openPopover(mon, name, x) {
@@ -41,10 +44,11 @@ Singleton {
         openPopover(mon, name, x);
     }
 
-    function openTrayMenu(mon, menu, x) {
+    function openTrayMenu(mon, menu, x, item) {
         closeAll();
         monitor = mon;
         anchorX = x;
+        trayItem = item || null;
         trayMenu = menu;
     }
 

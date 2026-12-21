@@ -7,6 +7,7 @@ import qs.services
 import qs.popovers
 import qs.sidebar
 import qs.launcher
+import qs.settings
 
 // Full-screen layer that exists only while something is open. Anything
 // drawn here (popover, tray menu, sidebar) sits on top of a click-catcher
@@ -138,7 +139,7 @@ PanelWindow {
 
         Loader {
             id: popover
-            active: overlay.popoverName.length > 0 && overlay.popoverName !== "launcher" && overlay.shown
+            active: overlay.popoverName.length > 0 && overlay.popoverName !== "launcher" && overlay.popoverName !== "settings" && overlay.shown
             x: overlay.clampX(width)
             y: overlay.top
             sourceComponent: overlay.popoverName === "calendar" ? calendarPopover
@@ -147,6 +148,7 @@ PanelWindow {
                 : overlay.popoverName === "clipboard" ? clipboardPopover
                 : overlay.popoverName === "power" ? powerPopover
                 : overlay.popoverName === "repos" ? reposPopover
+                : overlay.popoverName === "trayoverflow" ? trayOverflow
                 : null
             onLoaded: item.forceActiveFocus()
         }
@@ -158,6 +160,18 @@ PanelWindow {
             y: Math.round(overlay.height * 0.2)
             sourceComponent: LauncherView {
                 monitor: overlay.monitor
+            }
+            onLoaded: item.forceActiveFocus()
+        }
+
+        // Settings sit in the middle of the screen, like the launcher.
+        Loader {
+            active: overlay.popoverName === "settings" && overlay.shown
+            x: (overlay.width - width) / 2
+            y: Math.max(overlay.top, Math.round((overlay.height - height) * 0.35))
+            sourceComponent: SettingsWindow {
+                width: Math.min(implicitWidth, overlay.width - overlay.margin * 2)
+                maxHeight: overlay.height - overlay.top - overlay.margin
             }
             onLoaded: item.forceActiveFocus()
         }
@@ -190,4 +204,5 @@ PanelWindow {
     Component { id: clipboardPopover; ClipboardPopover { maxHeight: Math.min(Math.round(520 * Theme.s), overlay.height - overlay.top - overlay.margin) } }
     Component { id: powerPopover; PowerPopover {} }
     Component { id: reposPopover; ReposPopover { maxHeight: overlay.height - overlay.top - overlay.margin } }
+    Component { id: trayOverflow; TrayOverflow { monitor: overlay.monitor } }
 }
