@@ -9,6 +9,9 @@ Rectangle {
 
     property string icon: ""
     property string label: ""
+    // Extra label pieces after `label`, each { text, color }, for counts
+    // that need their own colours.
+    property var parts: []
     property string tooltip: ""
     property bool active: false
     property bool flat: false
@@ -21,7 +24,7 @@ Rectangle {
     property int labelSize: Theme.fontSize
 
     readonly property bool hovered: area.containsMouse
-    readonly property bool iconOnly: label.length === 0
+    readonly property bool iconOnly: label.length === 0 && parts.length === 0
 
     signal clicked(var mouse)
     signal wheel(var wheel)
@@ -54,13 +57,28 @@ Rectangle {
         }
 
         Text {
-            visible: !button.iconOnly
+            visible: button.label.length > 0
             anchors.verticalCenter: parent.verticalCenter
             text: button.label
             color: button.danger ? Theme.red : button.tinted ? button.tint : Theme.fg
             font.family: Theme.font
             font.pixelSize: button.labelSize
             font.weight: Font.DemiBold
+        }
+
+        Repeater {
+            model: button.parts
+
+            Text {
+                required property var modelData
+                anchors.verticalCenter: parent.verticalCenter
+                text: modelData.text
+                color: modelData.color
+                font.family: Theme.font
+                font.pixelSize: button.labelSize
+                font.weight: Font.DemiBold
+                font.features: { "tnum": 1 }
+            }
         }
     }
 

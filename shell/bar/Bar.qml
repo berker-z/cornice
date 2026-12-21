@@ -239,25 +239,19 @@ PanelWindow {
             }
 
             // Watched git folders: a muted icon while everything is in sync,
-            // counts tinted by the most urgent state otherwise.
+            // each count in its own colour otherwise.
             Button {
                 id: reposButton
                 visible: Repos.loaded
                 anchors.verticalCenter: parent.verticalCenter
                 icon: "󰊢"
-                label: [
-                    Repos.behind > 0 ? "↓" + Repos.behind : "",
-                    Repos.ahead > 0 ? "↑" + Repos.ahead : "",
-                    Repos.dirty > 0 ? "●" : "",
-                    Repos.systemBehind > 0 && Repos.behind === 0 ? "󰑓" : "",
-                    Repos.stale > 0 ? "!" : ""
-                ].filter(function(x) { return x.length > 0; }).join(" ")
-                tint: Repos.stale > 0 ? Theme.red
-                    : Repos.behind > 0 ? Theme.yellow
-                    : Repos.dirty > 0 ? Theme.orange
-                    : Repos.ahead > 0 ? Theme.accent
-                    : Repos.systemBehind > 0 ? Theme.purple
-                    : "transparent"
+                parts: [
+                    { show: Repos.behind > 0, text: "↓" + Repos.behind, color: Theme.yellow },
+                    { show: Repos.ahead > 0, text: "↑" + Repos.ahead, color: Theme.accent },
+                    { show: Repos.dirty > 0, text: "●", color: Theme.orange },
+                    { show: Repos.systemBehind > 0 && Repos.behind === 0, text: "󰑓", color: Theme.purple },
+                    { show: Repos.stale > 0, text: "!", color: Theme.red }
+                ].filter(function(p) { return p.show; })
                 flat: true
                 active: bar.popoverOpen("repos")
                 size: Math.round(24 * Theme.s)
