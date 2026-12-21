@@ -3,10 +3,6 @@
 local mainMod = "SUPER"
 local cornice = "cornice"
 
-hl.on("hyprland.start", function()
-	hl.exec_cmd(cornice .. " start")
-end)
-
 -- The overlay (popovers, tray menus, sidebar) does its own ~90 ms fade; the
 -- compositor's layer fade on top of it was what made opening feel slow.
 hl.layer_rule({ match = { namespace = "cornice-overlay" }, no_anim = true })

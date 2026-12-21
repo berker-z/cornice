@@ -42,7 +42,7 @@ imports = [ inputs.cornice.homeManagerModules.default ];
 programs.cornice.enable = true;
 ```
 
-The module installs the `cornice` command, links the shell as the Quickshell config named `cornice`, and appends a Hyprland fragment that starts cornice with the session and binds its surfaces to Super+Alt+letter. That fragment is written for Hyprland's Lua config. With a hyprlang config, set `programs.cornice.hyprland.enable = false` and bind the commands below yourself.
+The module installs the `cornice` command, links the shell as the Quickshell config named `cornice`, runs the bar as the user unit `cornice.service` with the graphical session, and appends a Hyprland fragment that binds its surfaces to Super+Alt+letter. Because the bar is a unit, Home Manager restarts it when a switch brings a new version, so an update shows up without logging out. Set `programs.cornice.systemd.enable = false` to start it from Hyprland instead, and `programs.cornice.systemd.target` to tie it to a target other than `wayland.systemd.target`. The fragment is written for Hyprland's Lua config. With a hyprlang config, set `programs.cornice.hyprland.enable = false` and bind the commands below yourself.
 
 For the launcher, bind a key to the global shortcut rather than to the command, which costs a few hundred milliseconds of process start-up:
 

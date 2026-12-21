@@ -125,12 +125,34 @@
       "$qs" -c "$config" ipc show >/dev/null 2>&1
     }
 
+    # With the Home Manager module the bar runs as the user unit cornice.service,
+    # so a rebuild restarts it; without one it is a daemonized process.
+    has_unit() {
+      systemctl --user cat cornice.service >/dev/null 2>&1
+    }
+
     start() {
-      mkdir -p "$log_dir"
-      if ! running; then
+      if running; then
+        return
+      fi
+      if has_unit; then
+        systemctl --user start cornice.service
+        for _ in $(seq 30); do
+          running && break
+          sleep 0.1
+        done
+      else
+        mkdir -p "$log_dir"
         "$qs" -c "$config" --no-duplicate --daemonize >"$log_file" 2>&1 || true
         sleep 0.25
       fi
+    }
+
+    stop() {
+      if has_unit; then
+        systemctl --user stop cornice.service
+      fi
+      "$qs" -c "$config" kill >/dev/null 2>&1 || true
     }
 
     # The notepad is its own Quickshell process (notepad.qml next to the bar's
@@ -173,13 +195,23 @@
       start)
         start
         ;;
-      stop)
+      run)
+        # The unit's ExecStart: the bar in the foreground. A copy started
+        # outside the unit (an older session, a manual start) goes first.
         "$qs" -c "$config" kill >/dev/null 2>&1 || true
+        exec "$qs" -c "$config"
+        ;;
+      stop)
+        stop
         ;;
       restart)
-        "$qs" -c "$config" kill >/dev/null 2>&1 || true
-        sleep 0.15
-        start
+        if has_unit; then
+          systemctl --user restart cornice.service
+        else
+          stop
+          sleep 0.15
+          start
+        fi
         ;;
       hide)
         if running; then
@@ -233,7 +265,7 @@
         ;;
       *)
         cat <<'USAGE'
-    usage: cornice [start|stop|restart|toggle|hide|calendar|media|audio|network|power|clipboard|sidebar|dnd|awake|profile|size <pct|+|->|apps|notepad [file]|status]
+    usage: cornice [start|stop|restart|run|toggle|hide|calendar|media|audio|network|power|clipboard|sidebar|dnd|awake|profile|size <pct|+|->|apps|notepad [file]|status]
       toggle    show or hide the bar
       hide      close whatever is open (popover, tray menu, sidebar)
       notepad   show the notepad, or hide it when it has focus; with a file, open it in a tab
